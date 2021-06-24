@@ -1,3 +1,3 @@
 #!/usr/bin/bash
 
-awk '{print $3, "\t\t", $9}' | grep \ $1
+awk -v data=$1 '{print $3, "\t", $9}' | grep \ $1
