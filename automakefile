@@ -1,0 +1,58 @@
+#!/usr/bin/bash
+
+PROJECT_DIR="PROJECT_DIR"
+SOURCES_DIR="SOURCES_DIR"
+CFLAGS="CFLAGS"
+LIBS_DIR="LIBS_DIR"
+EXEC="EXEC"
+CC="CC"
+
+touch Makefile
+
+while read line; do
+  if echo $line | grep -q $PROJECT_DIR; then
+    DIR="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $SOURCES_DIR; then
+    SRC_DIR="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $CFLAGS; then
+    FLAGS="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $LIBS_DIR; then
+    LIBS="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $EXEC; then
+    EXE="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $CC; then
+    GCC="$(cut -d ';' -f2 <<< "$line")"
+    fi
+done <$1
+
+echo "SRC =   main.c" >> Makefile
+echo "" >> Makefile
+echo "OBJ = \$(SRC:.c=.o)" >> Makefile
+echo "" >> Makefile
+echo "CFLAGS +=" $FLAGS "-I./include" >> Makefile
+echo "" >> Makefile
+echo "LIB =   " $LIBS >> Makefile
+echo "" >> Makefile
+echo "NAME =  " $EXE >> Makefile
+echo "" >> Makefile
+echo "\$(NAME): \$(OBJ)" >> Makefile
+printf "\t\tgcc -o \$(NAME) \$(OBJ)" $GCC >> Makefile
+echo "" >> Makefile
+echo "all:  \$(NAME)" >> Makefile
+echo "" >> Makefile
+echo "clean:" >> Makefile
+printf "\trm -f \$(OBJ)\n" >> Makefile
+printf "\trm -f *.gnco\n" >> Makefile
+printf "\trm -f *.gcno\n" >> Makefile
+echo "" >> Makefile
+echo "fclean: clean" >> Makefile
+printf "\trm -f \$(NAME)\t\n" >> Makefile
+echo "" >> Makefile
+printf "re:\tfclean all\n" >> Makefile
+
+mv Makefile fakeProj1
