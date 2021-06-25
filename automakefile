@@ -28,13 +28,18 @@ ZIPFLAGS="ZIPFLAGS"
 UNZIP="UNZIP"
 UNZIPFLAGS="UNZIPFLAGS"
 
+var=1
 
 touch Makefile
 
-while read -a line; do
-  #if echo $line | grep -q ".c"; then
-  #  SRC=
-  #  fi
+echo "" >> $1
+
+while read line; do
+  if echo $line | grep -q ".c;"; then
+    SRC="$(cut -d ';' -f1 <<< "$line")"
+    echo "SRC +=  "$SRC >> Makefile
+    echo "" >> Makefile
+    fi
   if echo $line | grep -q $PROJECT_DIR; then
     DIR="$(cut -d ';' -f2 <<< "$line")"
     fi
@@ -79,40 +84,92 @@ while read -a line; do
     fi
 done <$1
 
-printf "SRC =\tmain.c\n" >> Makefile
-echo "" >> Makefile
+#printf "SRC =\tmain.c\n" >> Makefile
+#echo "" >> Makefile
 
-echo "PROJECT_DIR = "$DIR"/" >> Makefile
-echo "" >> Makefile
-echo "SOURCES_DIR = "$SRC_DIR >> Makefile
-echo "" >> Makefile
-echo "HEADERS_DIR = "$HEADERS_DIR >> Makefile
-echo "" >> Makefile
+if [[ "$DIR" != "DIR" ]]; then
+  echo "PROJECT_DIR = "$DIR"/" >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$SRC_DIR" != "SRC_DIR" ]]; then
+  echo "SOURCES_DIR = "$SRC_DIR >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$HEADERS" != "HEADERS_DIR" ]]; then
+  echo "HEADERS_DIR = -I/"$HEADERS >> Makefile
+  echo "" >> Makefile
+fi
+
 echo "OBJ = \$(SRC:.c=.o)" >> Makefile
 echo "" >> Makefile
-echo "LIB = " $LIBS >> Makefile
-echo "" >> Makefile
-echo "EXEC = "$EXE >> Makefile
-echo "" >> Makefile
-echo "CC =  "$GCC >> Makefile
-echo "" >> Makefile
-echo "CFLAGS +=" $FLAGS >> Makefile
-echo "" >> Makefile
-echo "BCK_DIR = " $BCK >> Makefile
-echo "" >> Makefile
-echo "ZIP = " $ZIP >> Makefile
-echo "" >> Makefile
-echo "ZIPFLAGS = " $ZIPFLAGS >> Makefile
-echo "" >> Makefile
-echo "UNZIP = " $UNZIP >> Makefile
-echo "" >> Makefile
-echo "UNZIPFLAGS = " $UNZIPFLAGS >> Makefile
-echo "" >> Makefile
+
+if [[ "$LIBS" != "LIBS" ]]; then
+  echo "LIB = -L./"$LIBS>> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$EXE" != "EXE" ]]; then
+  echo "EXEC = "$EXE >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$GCC" != "GCC" ]]; then
+  echo "CC =  "$GCC >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$FLAGS" != "FLAGS" ]]; then
+  echo "CFLAGS +=" $FLAGS >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$BCK" != "BCK" ]]; then
+  echo "BCK_DIR = " $BCK >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$ZIP" != "ZIP" ]]; then
+  echo "ZIP = " $ZIP >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$ZIPFLAGS" != "ZIPFLAGS" ]]; then
+  echo "ZIPFLAGS = " $ZIPFLAGS >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$UNZIP" != "UNZIP" ]]; then
+  echo "UNZIP = " $UNZIP >> Makefile
+  echo "" >> Makefile
+fi
+
+if [[ "$UNZIPFLAGS" != "UNZIPFLAGS" ]]; then
+  echo "UNZIPFLAGS = " $UNZIPFLAGS >> Makefile
+  echo "" >> Makefile
+fi
+
+
 echo "NAME =  " $EXE >> Makefile
 echo "" >> Makefile
 echo "\$(NAME): \$(OBJ)" >> Makefile
 printf "\t" >> Makefile
-echo $GCC" -o \$(NAME) \$(OBJ)" >> Makefile
+printf "\$(CC)" >> Makefile
+printf " -o \$(NAME) \$(OBJ)" >> Makefile
+
+if [[ $HEADERS != "HEADERS" ]]; then
+  printf " \$(HEADERS_DIR) " >> Makefile 
+fi
+
+if [[ $LIBS != "LIBS" ]]; then
+  printf "\$(Lib)\n" >> Makefile
+fi
+
+if [[ $HEADERS != "HEADERS" && $LIBS != "LIBS" ]]; then
+  printf "\n" >> Makefile
+fi
+
 echo "" >> Makefile
 echo "all:  \$(NAME)" >> Makefile
 echo "" >> Makefile
