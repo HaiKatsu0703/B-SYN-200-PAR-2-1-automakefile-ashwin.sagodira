@@ -8,11 +8,11 @@ EXEC="EXEC"
 CC="CC"
 HEADERS_DIR="HEADERS_DIR"
 BCK_DIR="BCK_DIR"
-ZIP_B="ZIP"
-ZIPFLAGS_B="ZIPFLAGS"
-UNZIP_B="UNZIP"
-UNZIPFLAGS_B="UNZIPFLAGS"
-C=".c"
+ZIP_B="ZIP;"
+ZIPFLAGS_B="ZIPFLAGS;"
+UNZIP_B="UNZIP;"
+UNZIPFLAGS_B="UNZIPFLAGS;"
+C=".c;"
 
 DIR="DIR"
 SRC_DIR="SRC_DIR"
@@ -35,11 +35,6 @@ touch Makefile
 echo "" >> $1
 
 while read line; do
-  if echo $line | grep -q ".c;"; then
-    SRC="$(cut -d ';' -f1 <<< "$line")"
-    echo "SRC +=  "$SRC >> Makefile
-    echo "" >> Makefile
-    fi
   if echo $line | grep -q $PROJECT_DIR; then
     DIR="$(cut -d ';' -f2 <<< "$line")"
     fi
@@ -71,10 +66,16 @@ while read line; do
     BCK="$(cut -d ';' -f2 <<< "$line")"
     fi
   if echo $line | grep -q $ZIP_B; then
-    ZIP="$(cut -d ';' -f2 <<< "$line")"
+    test_zip="$(cut -d ';' -f1 <<< "$line")"
+    if [[ $test_zip =~ ^Z. ]]; then
+      ZIP="$(cut -d ';' -f2 <<< "$line")"
+      fi
     fi
   if echo $line | grep -q $ZIPFLAGS_B; then
-    ZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+    zipf="$(cut -d ';' -f1 <<< "$line")"
+    if [[ $zipf =~ ^Z. ]]; then
+      ZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+      fi
     fi
   if echo $line | grep -q $UNZIP_B; then
     UNZIP="$(cut -d ';' -f2 <<< "$line")"
@@ -84,8 +85,13 @@ while read line; do
     fi
 done <$1
 
-#printf "SRC =\tmain.c\n" >> Makefile
-#echo "" >> Makefile
+while read line; do
+  if echo $line | grep -q $C; then
+    SRC="$(cut -d ';' -f1 <<< "$line")"
+    echo "SRC +=  "$SRC_DIR/$SRC >> Makefile
+    echo "" >> Makefile
+    fi
+done <$1
 
 if [[ "$DIR" != "DIR" ]]; then
   echo "PROJECT_DIR = "$DIR"/" >> Makefile
@@ -126,7 +132,7 @@ if [[ "$FLAGS" != "FLAGS" ]]; then
 fi
 
 if [[ "$BCK" != "BCK" ]]; then
-  echo "BCK_DIR = " $BCK >> Makefile
+  echo "BCK_DIR = " $BCK"/" >> Makefile
   echo "" >> Makefile
 fi
 
@@ -163,14 +169,13 @@ if [[ $HEADERS != "HEADERS" ]]; then
 fi
 
 if [[ $LIBS != "LIBS" ]]; then
-  printf "\$(Lib)\n" >> Makefile
+  printf "\$(LIB)\n" >> Makefile
 fi
 
 if [[ $HEADERS != "HEADERS" && $LIBS != "LIBS" ]]; then
   printf "\n" >> Makefile
 fi
 
-echo "" >> Makefile
 echo "all:  \$(NAME)" >> Makefile
 echo "" >> Makefile
 echo "clean:" >> Makefile
