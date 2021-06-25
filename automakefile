@@ -93,6 +93,8 @@ while read line; do
     fi
 done <$1
 
+#-------------------------------------------------------------------------------
+
 if [[ "$DIR" != "DIR" ]]; then
   echo "PROJECT_DIR = "$DIR"/" >> Makefile
   echo "" >> Makefile
@@ -132,7 +134,7 @@ if [[ "$FLAGS" != "FLAGS" ]]; then
 fi
 
 if [[ "$BCK" != "BCK" ]]; then
-  echo "BCK_DIR = " $BCK"/" >> Makefile
+  echo "BCK_DIR = "$BCK"/" >> Makefile
   echo "" >> Makefile
 fi
 
@@ -156,6 +158,7 @@ if [[ "$UNZIPFLAGS" != "UNZIPFLAGS" ]]; then
   echo "" >> Makefile
 fi
 
+#-------------------------------------------------------------------------------
 
 echo "NAME =  " $EXE >> Makefile
 echo "" >> Makefile
@@ -186,6 +189,22 @@ echo "" >> Makefile
 echo "fclean: clean" >> Makefile
 printf "\trm -f \$(NAME)\t\n" >> Makefile
 echo "" >> Makefile
-printf "re:\tfclean all\n" >> Makefile
+printf "re:\tfclean all\n\n" >> Makefile
+
+#-------------------------------------------------------------------------------
+
+if [[ $BCK != "BCK" ]]; then
+  echo "archive: \$(OBJ)" >> Makefile
+  printf "\t" >> Makefile
+  echo "\$(ZIP) \$(ZIPFLAGS) \$(EXEC).tar \$(SRC)" >> Makefile
+  printf "\t" >> Makefile
+  echo "cp \$(EXEC).tar \$(BCK_DIR)" >> Makefile
+  printf "\t" >> Makefile
+  echo "rm \$(EXEC).tar" >> Makefile
+fi
+
+echo "" >> Makefile
+echo "delete:" >> Makefile
+printf "\trm -f \$(BCK_DIR)\$(EXEC).tar\n" >> Makefile
 
 mv Makefile $DIR/
