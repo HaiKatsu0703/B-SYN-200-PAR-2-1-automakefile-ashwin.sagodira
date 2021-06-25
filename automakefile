@@ -216,4 +216,10 @@ echo "" >> Makefile
 echo "delete:" >> Makefile
 printf "\trm -f \$(BCK_DIR)\$(EXEC).tar\n" >> Makefile
 
+echo "" >> Makefile
+echo "revert:" >> Makefile
+printf "\trm \$(SRC)\n" >> Makefile
+printf "\t\$(UNZIP) \$(UNZIPFLAGS) \$(BCK_DIR)\$(EXEC).tar\n" >> Makefile
+printf "" >> Makefile
+
 mv Makefile $DIR/
