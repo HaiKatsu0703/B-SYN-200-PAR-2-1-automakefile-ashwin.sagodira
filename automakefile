@@ -6,12 +6,40 @@ CFLAGS="CFLAGS"
 LIBS_DIR="LIBS_DIR"
 EXEC="EXEC"
 CC="CC"
+HEADERS_DIR="HEADERS_DIR"
+BCK_DIR="BCK_DIR"
+ZIP_B="ZIP"
+ZIPFLAGS_B="ZIPFLAGS"
+UNZIP_B="UNZIP"
+UNZIPFLAGS_B="UNZIPFLAGS"
+C=".c"
+
+DIR="DIR"
+SRC_DIR="SRC_DIR"
+SRC="SRC"
+HEADERS="HEADERS"
+FLAGS="FLAGS"
+LIBS="LIBS"
+EXE="EXE"
+GCC="GCC"
+BCK="BCK"
+ZIP="ZIP"
+ZIPFLAGS="ZIPFLAGS"
+UNZIP="UNZIP"
+UNZIPFLAGS="UNZIPFLAGS"
+
 
 touch Makefile
 
-while read line; do
+while read -a line; do
+  #if echo $line | grep -q ".c"; then
+  #  SRC=
+  #  fi
   if echo $line | grep -q $PROJECT_DIR; then
     DIR="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $HEADERS_DIR; then
+    HEADERS="$(cut -d ';' -f2 <<< "$line")"
     fi
   if echo $line | grep -q $SOURCES_DIR; then
     SRC_DIR="$(cut -d ';' -f2 <<< "$line")"
@@ -28,20 +56,63 @@ while read line; do
   if echo $line | grep -q $CC; then
     GCC="$(cut -d ';' -f2 <<< "$line")"
     fi
+  if echo $line | grep -q $BCK_DIR; then
+    BCK="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $HEADERS_DIR; then
+    HEADERS="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $BCK_DIR; then
+    BCK="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $ZIP_B; then
+    ZIP="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $ZIPFLAGS_B; then
+    ZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $UNZIP_B; then
+    UNZIP="$(cut -d ';' -f2 <<< "$line")"
+    fi
+  if echo $line | grep -q $UNZIPFLAGS_B; then
+    UNZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+    fi
 done <$1
 
-echo "SRC =   main.c" >> Makefile
+printf "SRC =\tmain.c\n" >> Makefile
+echo "" >> Makefile
+
+echo "PROJECT_DIR = "$DIR"/" >> Makefile
+echo "" >> Makefile
+echo "SOURCES_DIR = "$SRC_DIR >> Makefile
+echo "" >> Makefile
+echo "HEADERS_DIR = "$HEADERS_DIR >> Makefile
 echo "" >> Makefile
 echo "OBJ = \$(SRC:.c=.o)" >> Makefile
 echo "" >> Makefile
-echo "CFLAGS +=" $FLAGS "-I./include" >> Makefile
+echo "LIB = " $LIBS >> Makefile
 echo "" >> Makefile
-echo "LIB =   " $LIBS >> Makefile
+echo "EXEC = "$EXE >> Makefile
+echo "" >> Makefile
+echo "CC =  "$GCC >> Makefile
+echo "" >> Makefile
+echo "CFLAGS +=" $FLAGS >> Makefile
+echo "" >> Makefile
+echo "BCK_DIR = " $BCK >> Makefile
+echo "" >> Makefile
+echo "ZIP = " $ZIP >> Makefile
+echo "" >> Makefile
+echo "ZIPFLAGS = " $ZIPFLAGS >> Makefile
+echo "" >> Makefile
+echo "UNZIP = " $UNZIP >> Makefile
+echo "" >> Makefile
+echo "UNZIPFLAGS = " $UNZIPFLAGS >> Makefile
 echo "" >> Makefile
 echo "NAME =  " $EXE >> Makefile
 echo "" >> Makefile
 echo "\$(NAME): \$(OBJ)" >> Makefile
-printf "\t\tgcc -o \$(NAME) \$(OBJ)" $GCC >> Makefile
+printf "\t" >> Makefile
+echo $GCC" -o \$(NAME) \$(OBJ)" >> Makefile
 echo "" >> Makefile
 echo "all:  \$(NAME)" >> Makefile
 echo "" >> Makefile
@@ -55,4 +126,4 @@ printf "\trm -f \$(NAME)\t\n" >> Makefile
 echo "" >> Makefile
 printf "re:\tfclean all\n" >> Makefile
 
-mv Makefile fakeProj1
+mv Makefile $DIR/
