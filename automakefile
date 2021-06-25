@@ -28,66 +28,67 @@ ZIPFLAGS="ZIPFLAGS"
 UNZIP="UNZIP"
 UNZIPFLAGS="UNZIPFLAGS"
 
-var=1
-
-touch Makefile
+if [[ $2 != "" ]]; then
+  echo "Wrong argument"
+  exit 84
+fi
 
 echo "" >> $1
 
-while read line; do
-  if echo $line | grep -q $PROJECT_DIR; then
-    DIR="$(cut -d ';' -f2 <<< "$line")"
+while read str; do
+  if echo $str | grep -q $PROJECT_DIR; then
+    DIR="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $HEADERS_DIR; then
-    HEADERS="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $HEADERS_DIR; then
+    HEADERS="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $SOURCES_DIR; then
-    SRC_DIR="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $SOURCES_DIR; then
+    SRC_DIR="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $CFLAGS; then
-    FLAGS="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $CFLAGS; then
+    FLAGS="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $LIBS_DIR; then
-    LIBS="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $LIBS_DIR; then
+    LIBS="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $EXEC; then
-    EXE="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $EXEC; then
+    EXE="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $CC; then
-    GCC="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $CC; then
+    GCC="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $BCK_DIR; then
-    BCK="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $BCK_DIR; then
+    BCK="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $HEADERS_DIR; then
-    HEADERS="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $HEADERS_DIR; then
+    HEADERS="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $BCK_DIR; then
-    BCK="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $BCK_DIR; then
+    BCK="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $ZIP_B; then
-    test_zip="$(cut -d ';' -f1 <<< "$line")"
+  if echo $str | grep -q $ZIP_B; then
+    test_zip="$(cut -d ';' -f1 <<< "$str")"
     if [[ $test_zip =~ ^Z. ]]; then
-      ZIP="$(cut -d ';' -f2 <<< "$line")"
+      ZIP="$(cut -d ';' -f2 <<< "$str")"
       fi
     fi
-  if echo $line | grep -q $ZIPFLAGS_B; then
-    zipf="$(cut -d ';' -f1 <<< "$line")"
+  if echo $str | grep -q $ZIPFLAGS_B; then
+    zipf="$(cut -d ';' -f1 <<< "$str")"
     if [[ $zipf =~ ^Z. ]]; then
-      ZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+      ZIPFLAGS="$(cut -d ';' -f2 <<< "$str")"
       fi
     fi
-  if echo $line | grep -q $UNZIP_B; then
-    UNZIP="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $UNZIP_B; then
+    UNZIP="$(cut -d ';' -f2 <<< "$str")"
     fi
-  if echo $line | grep -q $UNZIPFLAGS_B; then
-    UNZIPFLAGS="$(cut -d ';' -f2 <<< "$line")"
+  if echo $str | grep -q $UNZIPFLAGS_B; then
+    UNZIPFLAGS="$(cut -d ';' -f2 <<< "$str")"
     fi
 done <$1
 
-while read line; do
-  if echo $line | grep -q $C; then
-    SRC="$(cut -d ';' -f1 <<< "$line")"
+while read str; do
+  if echo $str | grep -q $C; then
+    SRC="$(cut -d ';' -f1 <<< "$str")"
     echo "SRC +=  "$SRC_DIR/$SRC >> Makefile
     echo "" >> Makefile
     fi
@@ -95,14 +96,22 @@ done <$1
 
 #-------------------------------------------------------------------------------
 
+touch Makefile
+
 if [[ "$DIR" != "DIR" ]]; then
   echo "PROJECT_DIR = "$DIR"/" >> Makefile
   echo "" >> Makefile
+else
+  echo "No project directory"
+  exit 84
 fi
 
 if [[ "$SRC_DIR" != "SRC_DIR" ]]; then
   echo "SOURCES_DIR = "$SRC_DIR >> Makefile
   echo "" >> Makefile
+else
+  echo "No source file"
+  exit 84
 fi
 
 if [[ "$HEADERS" != "HEADERS_DIR" ]]; then
