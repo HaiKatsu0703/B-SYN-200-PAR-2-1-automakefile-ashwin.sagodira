@@ -223,6 +223,8 @@ if [[ $BCK != "BCK" ]]; then
   echo "cp archive \$(BCK_DIR)" >> Makefile
   printf "\t" >> Makefile
   echo "rm archive" >> Makefile
+  printf "\t" >> Makefile
+  echo "@printf \"archive file generated.\n\"" >> Makefile
 fi
 
 echo "" >> Makefile
