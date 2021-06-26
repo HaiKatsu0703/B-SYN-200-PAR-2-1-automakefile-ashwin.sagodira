@@ -206,18 +206,16 @@ echo "all:  compile" >> Makefile
 echo "" >> Makefile
 echo "clean:" >> Makefile
 printf "\trm -f \$(OBJ)\n" >> Makefile
-printf "\trm -f *.gcno\n" >> Makefile
-printf "\trm -f vgcore.*\n" >> Makefile
 echo "" >> Makefile
 echo "fclean: clean" >> Makefile
-printf "\trm -f \$(NAME)\t\n" >> Makefile
+printf "\trm -f \$(EXEC)\t\n" >> Makefile
 echo "" >> Makefile
 printf "re:\tfclean all\n\n" >> Makefile
 
 #-------------------------------------------------------------------------------
 
 if [[ $BCK != "BCK" ]]; then
-  echo "archive: \$(OBJ)" >> Makefile
+  echo "archive: \$(SRC)" >> Makefile
   printf "\t" >> Makefile
   echo "\$(ZIP) \$(ZIPFLAGS) archive \$(SRC)" >> Makefile
   printf "\t" >> Makefile
