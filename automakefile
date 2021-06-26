@@ -207,6 +207,7 @@ echo "" >> Makefile
 echo "clean:" >> Makefile
 printf "\trm -f \$(OBJ)\n" >> Makefile
 printf "\trm -f *.gcno\n" >> Makefile
+printf "\trm -f vgcore.*\n" >> Makefile
 echo "" >> Makefile
 echo "fclean: clean" >> Makefile
 printf "\trm -f \$(NAME)\t\n" >> Makefile
