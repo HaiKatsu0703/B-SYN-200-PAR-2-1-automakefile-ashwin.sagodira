@@ -143,6 +143,9 @@ fi
 if [[ "$GCC" != "GCC" ]]; then
   echo "CC =  "$GCC >> Makefile
   echo "" >> Makefile
+  else
+  echo "CC =  gcc" >> Makefile
+  echo "" >> Makefile
 fi
 
 if [[ "$FLAGS" != "FLAGS" ]]; then
@@ -200,6 +203,7 @@ if [[ $LIBS != "LIBS" ]]; then
   printf " \$(LIB)\n" >> Makefile
 fi
 
+echo "" >> Makefile
 echo "all:  compile" >> Makefile
 echo "" >> Makefile
 echo "clean:" >> Makefile
