@@ -12,6 +12,7 @@ ZIP_B="ZIP;"
 ZIPFLAGS_B="ZIPFLAGS;"
 UNZIP_B="UNZIP;"
 UNZIPFLAGS_B="UNZIPFLAGS;"
+LDFLAGS_B="LDFLAGS;"
 C=".c;"
 
 DIR="DIR"
@@ -96,6 +97,11 @@ while read str; do
     fi
 done <$1
 
+if [[ "$SRC_DIR" != "SRC_DIR" ]]; then
+  echo "SOURCES_DIR = "$SRC_DIR >> Makefile
+  echo "" >> Makefile
+fi
+
 while read str; do
   if echo $str | grep -q $C; then
     SRC="$(cut -d ';' -f1 <<< "$str")"
@@ -115,11 +121,6 @@ if [[ "$DIR" != "DIR" ]]; then
 else
   echo "No project directory"
   exit 84
-fi
-
-if [[ "$SRC_DIR" != "SRC_DIR" ]]; then
-  echo "SOURCES_DIR = "$SRC_DIR >> Makefile
-  echo "" >> Makefile
 fi
 
 if [[ "$HEADERS" != "HEADERS_DIR" ]]; then
@@ -196,11 +197,13 @@ printf "\$(CC)" >> Makefile
 if [[ $EXE != "EXE" ]]; then
   printf " -o \$(NAME) \$(OBJ)" >> Makefile
 else
-  printf " \$(OBJ)" >> Makefile
+  printf " \$(OBJ)\n" >> Makefile
 fi
 
 if [[ $LIBS != "LIBS" ]]; then
   printf " \$(LIB)\n" >> Makefile
+  else
+    printf "\n" >> Makefile
 fi
 
 echo "" >> Makefile
