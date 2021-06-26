@@ -146,8 +146,13 @@ if [[ "$GCC" != "GCC" ]]; then
 fi
 
 if [[ "$FLAGS" != "FLAGS" ]]; then
-  echo "CFLAGS +=" $FLAGS >> Makefile
-  echo "" >> Makefile
+  if [[ "$HEADERS" != "HEADERS" ]]; then
+    echo -e "CFLAGS +=" $FLAGS "-I./"$HEADERS >> Makefile
+    echo "" >> Makefile
+  else
+    echo -e "CFLAGS +=" $FLAGS >> Makefile
+    echo "" >> Makefile
+    fi
 fi
 
 if [[ "$BCK" != "BCK" ]]; then
@@ -190,16 +195,9 @@ if [[ $EXE != "EXE" ]]; then
 else
   printf " \$(OBJ)" >> Makefile
 fi
-if [[ $HEADERS != "HEADERS" ]]; then
-  printf " \$(HEADERS_DIR) " >> Makefile 
-fi
 
 if [[ $LIBS != "LIBS" ]]; then
-  printf "\$(LIB)\n" >> Makefile
-fi
-
-if [[ $HEADERS != "HEADERS" && $LIBS != "LIBS" ]]; then
-  printf "\n" >> Makefile
+  printf " \$(LIB)\n" >> Makefile
 fi
 
 echo "all:  compile" >> Makefile
@@ -233,7 +231,7 @@ printf "\trm -f \$(BCK_DIR)archive\n" >> Makefile
 echo "" >> Makefile
 echo "revert:" >> Makefile
 printf "\trm \$(SRC)\n" >> Makefile
-printf "\t\$(UNZIP) \$(UNZIPFLAGS) \$(BCK_DIR)archive\n" >> Makefile
+printf "\t\$(UNZIP) \$(UNZIPFLAGS) \$(BCK_DIR)archive \$(SRC_DIR)\n" >> Makefile
 printf "" >> Makefile
 
 mv Makefile $DIR/
