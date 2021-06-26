@@ -28,10 +28,20 @@ ZIPFLAGS="ZIPFLAGS"
 UNZIP="UNZIP"
 UNZIPFLAGS="UNZIPFLAGS"
 
+var=1
+check=0
+
 if [[ $2 != "" ]]; then
   echo "Wrong argument"
   exit 84
 fi
+
+if [[ -f $1 ]]; then
+  ((var++))
+else
+  echo "File doesn't exist"
+  exit 84
+  fi
 
 echo "" >> $1
 
@@ -91,6 +101,7 @@ while read str; do
     SRC="$(cut -d ';' -f1 <<< "$str")"
     echo "SRC +=  "$SRC_DIR/$SRC >> Makefile
     echo "" >> Makefile
+    ((check++))
     fi
 done <$1
 
@@ -109,9 +120,6 @@ fi
 if [[ "$SRC_DIR" != "SRC_DIR" ]]; then
   echo "SOURCES_DIR = "$SRC_DIR >> Makefile
   echo "" >> Makefile
-else
-  echo "No source file"
-  exit 84
 fi
 
 if [[ "$HEADERS" != "HEADERS_DIR" ]]; then
@@ -167,15 +175,21 @@ if [[ "$UNZIPFLAGS" != "UNZIPFLAGS" ]]; then
   echo "" >> Makefile
 fi
 
+if [[ $EXE != "EXE" ]]; then
+  echo "NAME =  \$(EXEC)" >> Makefile
+  echo "" >> Makefile
+fi
+
 #-------------------------------------------------------------------------------
 
-echo "NAME =  " $EXE >> Makefile
-echo "" >> Makefile
-echo "\$(NAME): \$(OBJ)" >> Makefile
+echo "compile: \$(OBJ)" >> Makefile
 printf "\t" >> Makefile
 printf "\$(CC)" >> Makefile
-printf " -o \$(NAME) \$(OBJ)" >> Makefile
-
+if [[ $EXE != "EXE" ]]; then
+  printf " -o \$(NAME) \$(OBJ)" >> Makefile
+else
+  printf " \$(OBJ)" >> Makefile
+fi
 if [[ $HEADERS != "HEADERS" ]]; then
   printf " \$(HEADERS_DIR) " >> Makefile 
 fi
@@ -188,11 +202,10 @@ if [[ $HEADERS != "HEADERS" && $LIBS != "LIBS" ]]; then
   printf "\n" >> Makefile
 fi
 
-echo "all:  \$(NAME)" >> Makefile
+echo "all:  compile" >> Makefile
 echo "" >> Makefile
 echo "clean:" >> Makefile
 printf "\trm -f \$(OBJ)\n" >> Makefile
-printf "\trm -f *.gnco\n" >> Makefile
 printf "\trm -f *.gcno\n" >> Makefile
 echo "" >> Makefile
 echo "fclean: clean" >> Makefile
@@ -205,21 +218,21 @@ printf "re:\tfclean all\n\n" >> Makefile
 if [[ $BCK != "BCK" ]]; then
   echo "archive: \$(OBJ)" >> Makefile
   printf "\t" >> Makefile
-  echo "\$(ZIP) \$(ZIPFLAGS) \$(EXEC).tar \$(SRC)" >> Makefile
+  echo "\$(ZIP) \$(ZIPFLAGS) archive \$(SRC)" >> Makefile
   printf "\t" >> Makefile
-  echo "cp \$(EXEC).tar \$(BCK_DIR)" >> Makefile
+  echo "cp archive \$(BCK_DIR)" >> Makefile
   printf "\t" >> Makefile
-  echo "rm \$(EXEC).tar" >> Makefile
+  echo "rm archive" >> Makefile
 fi
 
 echo "" >> Makefile
 echo "delete:" >> Makefile
-printf "\trm -f \$(BCK_DIR)\$(EXEC).tar\n" >> Makefile
+printf "\trm -f \$(BCK_DIR)archive\n" >> Makefile
 
 echo "" >> Makefile
 echo "revert:" >> Makefile
 printf "\trm \$(SRC)\n" >> Makefile
-printf "\t\$(UNZIP) \$(UNZIPFLAGS) \$(BCK_DIR)\$(EXEC).tar\n" >> Makefile
+printf "\t\$(UNZIP) \$(UNZIPFLAGS) \$(BCK_DIR)archive\n" >> Makefile
 printf "" >> Makefile
 
 mv Makefile $DIR/
