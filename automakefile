@@ -28,6 +28,7 @@ ZIP="ZIP"
 ZIPFLAGS="ZIPFLAGS"
 UNZIP="UNZIP"
 UNZIPFLAGS="UNZIPFLAGS"
+LDFLAGS="-l"
 
 var=1
 check=0
@@ -148,6 +149,9 @@ if [[ "$GCC" != "GCC" ]]; then
   echo "CC =  gcc" >> Makefile
   echo "" >> Makefile
 fi
+
+echo "LDFLAGS =  "$LDFLAGS >> Makefile
+echo "" >> Makefile
 
 if [[ "$FLAGS" != "FLAGS" ]]; then
   if [[ "$HEADERS" != "HEADERS" ]]; then
